@@ -1,84 +1,111 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { login } from "../../services/authService";
 
+export default function Login() {
+  const navigate = useNavigate();
 
-export default function Login(){
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-    const[email,setEmail]=useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-    const[password,setPassword]=useState("");
+  async function handleSubmit(e) {
+    e.preventDefault();
 
-    const navigate = useNavigate();
+    setLoading(true);
+    setError("");
 
-    async function handleSubmit(e){
+    const { error } = await login(email, password);
 
-        e.preventDefault();
+    setLoading(false);
 
-        const{error}=await login(email,password);
-
-        if(error){
-
-            alert(error.message);
-
-            return;
-
-        }
-
-        navigate("/dashboard");
-
+    if (error) {
+      setError(error.message);
+      return;
     }
 
-    return(
+    navigate("/dashboard");
+  }
 
-        <div
-        className="min-h-screen flex items-center justify-center bg-slate-900">
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
 
-            <form
-            onSubmit={handleSubmit}
-            className="bg-slate-800 p-8 rounded-xl w-96">
+      <div className="w-full max-w-md bg-slate-900 rounded-2xl shadow-2xl p-8 border border-slate-800">
 
-                <h1
-                className="text-3xl font-bold mb-6">
+        <h1 className="text-4xl font-bold text-center text-blue-500">
+          CreditPilot
+        </h1>
 
-                    CreditPilot
+        <p className="text-center text-slate-400 mt-2 mb-8">
+          Administra todas tus tarjetas en un solo lugar
+        </p>
 
-                </h1>
+        <form onSubmit={handleSubmit} className="space-y-5">
 
-                <input
+          <div>
 
-                placeholder="Correo"
+            <label className="text-sm text-slate-300">
+              Correo
+            </label>
 
-                className="w-full p-3 rounded bg-slate-700 mb-4"
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-2 w-full rounded-lg bg-slate-800 border border-slate-700 px-4 py-3 outline-none focus:border-blue-500"
+            />
 
-                onChange={(e)=>setEmail(e.target.value)}
+          </div>
 
-                />
+          <div>
 
-                <input
+            <label className="text-sm text-slate-300">
+              Contraseña
+            </label>
 
-                type="password"
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-2 w-full rounded-lg bg-slate-800 border border-slate-700 px-4 py-3 outline-none focus:border-blue-500"
+            />
 
-                placeholder="Contraseña"
+          </div>
 
-                className="w-full p-3 rounded bg-slate-700 mb-6"
+          {error && (
+            <div className="rounded-lg bg-red-500/10 border border-red-500 p-3 text-red-400 text-sm">
+              {error}
+            </div>
+          )}
 
-                onChange={(e)=>setPassword(e.target.value)}
+          <button
+            disabled={loading}
+            className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 transition py-3 font-semibold disabled:opacity-50"
+          >
+            {loading ? "Ingresando..." : "Iniciar sesión"}
+          </button>
 
-                />
+        </form>
 
-                <button
+        <p className="text-center text-slate-400 mt-6">
 
-                className="w-full bg-blue-600 p-3 rounded">
+          ¿No tienes cuenta?
 
-                    Iniciar Sesión
+          <Link
+            to="/register"
+            className="text-blue-500 ml-2 hover:underline"
+          >
+            Crear cuenta
+          </Link>
 
-                </button>
+        </p>
 
-            </form>
+      </div>
 
-        </div>
-
-    )
-
+    </div>
+  );
 }
